@@ -1,4 +1,4 @@
-# Copyright 2026 Braden Ganetsky
+# Copyright 2026-2027 Braden Ganetsky
 # Distributed under the Boost Software License, Version 1.0.
 # https://www.boost.org/LICENSE_1_0.txt
 
@@ -13,14 +13,16 @@ param(
 mkdir $installPath -Force
 $installPath = Resolve-Path $installPath
 
-Invoke-Webrequest `
-  -Uri "https://raw.githubusercontent.com/k3DW/setup-msvc/3d35adb1d581fe54cf455339db2d5b0d38ecff1e/get_install_args.py" `
-  -OutFile .\get_install_args.py
-try {
-  $scriptOutput = python .\get_install_args.py $inputVersion 2>&1
-} finally {
-  Remove-Item .\get_install_args.py
+$scriptPath = Join-Path $PSScriptRoot 'get_install_args.py'
+if (-not (Test-Path -LiteralPath $scriptPath -PathType Leaf)) {
+  throw "Could not find 'get_install_args.py' next to this script 'install_msvc.ps1'"
 }
+$expectedScriptHash = '6365458AABA631E9045471EB0DAF06BE768BE07DE56323FD111591675B38BF70'
+if ((Get-FileHash -LiteralPath $scriptPath -Algorithm SHA256).Hash -ne $expectedScriptHash) {
+  throw "'get_install_args.py' does not match the expected file hash"
+}
+
+$scriptOutput = @(python $scriptPath $inputVersion 2>&1)
 
 if ($LASTEXITCODE -eq 0) {
   $vsVersion = $scriptOutput[0]
