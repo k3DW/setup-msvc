@@ -62,6 +62,8 @@ def scrape_bootstrappers_2026() -> dict:
     assert "18.1.1" in bootstrappers
     assert "18.5.3" in bootstrappers
     assert "18.6.0" in bootstrappers
+    assert "18.11.6" in bootstrappers
+    assert "18.13.2" in bootstrappers
     return bootstrappers
 
 def scrape_bootstrappers(major: int) -> dict:
@@ -119,23 +121,18 @@ class Version:
         else:
             return self.error
 
-def buildtools_component_id(v: Version) -> str:
+def buildtools_toolset_version_override(v: Version) -> str:
     assert v.major in [16, 17, 18]
     assert v.minor >= 0
     assert v.patch >= 0
 
-    # VS 2019 and 2022 fixed-version bootstrappers only expose the current toolset through the generic component
-
     if v.major == 18:
-        number = f"14.{(v.minor//6)+50}.18.{v.minor}"
-    elif v.major == 17:
-        assert v.minor <= 14
-        number = "Tools"
-    elif v.major == 16:
-        assert v.minor <= 11
-        number = "Tools"
+        if v.minor <= 5:
+            return ""
+        return f"14.{(v.minor//6)+50}"
 
-    return f"Microsoft.VisualStudio.Component.VC.{number}.x86.x64"
+    # VS 2019 and 2022 fixed-version bootstrappers only expose the current toolset through the generic component
+    return ""
 
 def main():
     parser = argparse.ArgumentParser(
@@ -152,7 +149,7 @@ def main():
     # Outputs of the script
     print(version)
     print(version.bootstrapper)
-    print(buildtools_component_id(version))
+    print(buildtools_toolset_version_override(version))
 
 if __name__ == "__main__":
     main()

@@ -17,7 +17,7 @@ $scriptPath = Join-Path $PSScriptRoot 'get_install_args.py'
 if (-not (Test-Path -LiteralPath $scriptPath -PathType Leaf)) {
   throw "Could not find 'get_install_args.py' next to this script 'install_msvc.ps1'"
 }
-$expectedScriptHash = 'D187E2C0774D15A78BC8ADBBAF7EF800D8BC70235FD0BE67364C74114F2E3DC1'
+$expectedScriptHash = '9B8167E0D9358A9A455D9BF71A48748C26F4B6C2359D84AABE27A5360A55AFB4'
 if ((Get-FileHash -LiteralPath $scriptPath -Algorithm SHA256).Hash -ne $expectedScriptHash) {
   throw "'get_install_args.py' does not match the expected file hash"
 }
@@ -27,7 +27,7 @@ $scriptOutput = @(python $scriptPath $inputVersion 2>&1)
 if ($LASTEXITCODE -eq 0) {
   $vsVersion = $scriptOutput[0]
   $bootstrapper = $scriptOutput[1]
-  $componentID = $scriptOutput[2]
+  $toolsetVersionOverride = $scriptOutput[2]
   Write-Host "Installing Visual Studio $vsVersion at $installPath"
 } else {
   Write-Error "get_install_args.py failed with exit code: $LASTEXITCODE"
@@ -44,8 +44,9 @@ $installArgs = @(
   '--includeRecommended',
   '--noUpdateInstaller'
 )
-if ($componentID -ne 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64') {
-  $installArgs += @('--add', $componentID)
+if ($toolsetVersionOverride -ne '') {
+  $installArgs += @('--add', "Microsoft.VisualStudio.Component.VC.$toolsetVersionOverride.x86.x64")
+  $env:SETUP_MSVC_TOOLSET_VERSION_ARG = "-vcvars_ver=$toolsetVersionOverride"
 }
 
 Start-Process `
