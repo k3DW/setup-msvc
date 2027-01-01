@@ -35,12 +35,15 @@ jobs:
           - {vs-version: "17.14.5",  msc-full-ver: "194435209"}
           - {vs-version: "17.14.21", msc-full-ver: "194435221"}
           - {vs-version: "17.14.23", msc-full-ver: "194435222"}
+          - {vs-version: "17.14.47", msc-full-ver: "194435230"}
           - {vs-version: "18.0.0",   msc-full-ver: "195035717"}
           - {vs-version: "18.0.2",   msc-full-ver: "195035719"}
           - {vs-version: "18.0",     msc-full-ver: "195035719"}
           - {vs-version: "18.4.4",   msc-full-ver: "195035728"}
           - {vs-version: "18.5.3",   msc-full-ver: "195035730"}
           - {vs-version: "18.6.0",   msc-full-ver: "195136243"}
+          - {vs-version: "18.11.0",  msc-full-ver: "195136260"}
+          - {vs-version: "18.12.2",  msc-full-ver: "195237029"}
 
     runs-on: windows-2025-vs2026
     steps:
