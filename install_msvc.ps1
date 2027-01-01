@@ -17,7 +17,7 @@ $scriptPath = Join-Path $PSScriptRoot 'get_install_args.py'
 if (-not (Test-Path -LiteralPath $scriptPath -PathType Leaf)) {
   throw "Could not find 'get_install_args.py' next to this script 'install_msvc.ps1'"
 }
-$expectedScriptHash = '6365458AABA631E9045471EB0DAF06BE768BE07DE56323FD111591675B38BF70'
+$expectedScriptHash = 'D187E2C0774D15A78BC8ADBBAF7EF800D8BC70235FD0BE67364C74114F2E3DC1'
 if ((Get-FileHash -LiteralPath $scriptPath -Algorithm SHA256).Hash -ne $expectedScriptHash) {
   throw "'get_install_args.py' does not match the expected file hash"
 }
@@ -37,16 +37,20 @@ if ($LASTEXITCODE -eq 0) {
 
 Invoke-Webrequest -Uri $bootstrapper -OutFile vs_buildtools.exe
 
+$installArgs = @(
+  '--quiet', '--norestart',
+  '--installPath', $installPath,
+  '--add', 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64',
+  '--includeRecommended',
+  '--noUpdateInstaller'
+)
+if ($componentID -ne 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64') {
+  $installArgs += @('--add', $componentID)
+}
+
 Start-Process `
   -FilePath ".\vs_buildtools.exe" `
-  -ArgumentList @(
-    '--quiet', '--norestart',
-    '--installPath', $installPath,
-    '--add', $componentID,
-    '--add', 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64',
-    '--includeRecommended',
-    '--noUpdateInstaller'
-  ) `
+  -ArgumentList $installArgs `
   -NoNewWindow `
   -Wait
 

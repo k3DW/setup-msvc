@@ -1,4 +1,4 @@
-# Copyright 2025-2026 Braden Ganetsky
+# Copyright 2025-2027 Braden Ganetsky
 # Distributed under the Boost Software License, Version 1.0.
 # https://www.boost.org/LICENSE_1_0.txt
 
@@ -124,19 +124,16 @@ def buildtools_component_id(v: Version) -> str:
     assert v.minor >= 0
     assert v.patch >= 0
 
+    # VS 2019 and 2022 fixed-version bootstrappers only expose the current toolset through the generic component
+
     if v.major == 18:
         number = f"14.{(v.minor//6)+50}.18.{v.minor}"
     elif v.major == 17:
         assert v.minor <= 14
-        number = f"14.{v.minor+30}.17.{v.minor}"
+        number = "Tools"
     elif v.major == 16:
         assert v.minor <= 11
-        if v.minor in [10, 11]:
-            number = f"14.29.16.{v.minor}"
-        elif v.minor in [8, 9]:
-            number = f"14.28.16.{v.minor}"
-        else: # v.minor <= 7
-            number = f"14.2{v.minor}.16.{v.minor}"
+        number = "Tools"
 
     return f"Microsoft.VisualStudio.Component.VC.{number}.x86.x64"
 
